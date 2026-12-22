@@ -1,0 +1,14 @@
+const menuButton=document.querySelector('.menu-toggle');
+const navLinks=document.querySelector('.nav-links');
+menuButton.addEventListener('click',()=>{const open=navLinks.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));menuButton.setAttribute('aria-label',open?'Close navigation':'Open navigation')});
+navLinks.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{navLinks.classList.remove('open');menuButton.setAttribute('aria-expanded','false');menuButton.setAttribute('aria-label','Open navigation')}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&navLinks.classList.contains('open')){navLinks.classList.remove('open');menuButton.setAttribute('aria-expanded','false');menuButton.focus()}});
+const filterButtons=[...document.querySelectorAll('.filter-button')],projectCards=[...document.querySelectorAll('.project-card')];
+filterButtons.forEach(button=>button.addEventListener('click',()=>{const filter=button.dataset.filter;filterButtons.forEach(b=>{const active=b===button;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});projectCards.forEach(card=>{const stacks=card.dataset.stack.split(' ');card.hidden=filter!=='all'&&!stacks.includes(filter)})}));
+const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');revealObserver.unobserve(entry.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+document.getElementById('year').textContent=new Date().getFullYear();
+const copyButton=document.getElementById('copy-email'),copyStatus=document.getElementById('copy-status'),email='rohinijagajeevanram@gmail.com';
+copyButton.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(email);copyStatus.textContent='Email address copied.'}catch{copyStatus.textContent='Copy is unavailable here. Please use the email link.'}});
+const form=document.getElementById('contact-form'),formStatus=document.getElementById('form-status');
+form.addEventListener('submit',event=>{event.preventDefault();const fields=[...form.querySelectorAll('input,textarea')];let valid=true;fields.forEach(field=>{const ok=field.checkValidity();field.setAttribute('aria-invalid',String(!ok));if(!ok)valid=false});if(!valid){formStatus.textContent='Please check the highlighted fields and try again.';form.querySelector('[aria-invalid="true"]')?.focus();return}const data=new FormData(form);const subject=encodeURIComponent(data.get('subject'));const body=encodeURIComponent(`Name: ${data.get('name')}\nEmail: ${data.get('email')}\n\n${data.get('message')}`);formStatus.textContent='Opening your email application…';window.location.href=`mailto:${email}?subject=${subject}&body=${body}`});
